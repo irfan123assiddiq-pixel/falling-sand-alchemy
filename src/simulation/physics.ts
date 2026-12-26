@@ -1,5 +1,6 @@
 import { Element, isGas, isLiquid } from './elements'
 import type { Grid } from './grid'
+import { canSink, spread } from './liquids'
 import { react } from './reactions'
 
 function move(grid: Grid, from: number, to: number) {
@@ -7,8 +8,7 @@ function move(grid: Grid, from: number, to: number) {
   if (target !== Element.Empty) {
     if (grid.updated[to]) return false
     const id = grid.cells[from]
-    const sinks = (id === Element.Sand && isLiquid(target))
-      || (id === Element.Water && target === Element.Oil)
+    const sinks = canSink(id, target) && Math.floor(to / grid.width) > Math.floor(from / grid.width)
     if (!sinks && !(isGas(target) && !isGas(id))) return false
   }
   grid.swap(from, to)
@@ -38,8 +38,8 @@ function update(grid: Grid, index: number, x: number) {
     if (move(grid, index, next)) return
     if (!drift && trySides(grid, index, x, next)) return
   }
-  // Sand rests when all three lower cells are blocked. Only fluids spread sideways.
-  if (isLiquid(id) || rises) trySides(grid, index, x, index)
+  if (isLiquid(id)) spread(grid, index, x, id)
+  else if (rises) trySides(grid, index, x, index)
 }
 
 export function step(grid: Grid) {

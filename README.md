@@ -47,6 +47,7 @@ The simulation uses a **300 × 200** cellular automaton. Each cell corresponds t
 
 - [Grid](src/simulation/grid.ts) stores element IDs, lifetimes, and update flags in parallel one-dimensional `Uint8Array` buffers. The particle counter tracks occupied cells.
 - [Physics](src/simulation/physics.ts) scans from bottom to top, alternating horizontal direction each tick. Update flags prevent a moved particle from moving again during the same tick.
+- [Liquids](src/simulation/liquids.ts) handles horizontal flow and density swaps. Sand sinks through water and oil. Water sinks through oil, leaving oil on top.
 - [Reactions](src/simulation/reactions.ts) handles combustion, evaporation, corrosion, and short-lived particles separately from movement.
 - [Rendering](src/rendering/renderer.ts) writes packed colors through a `Uint32Array` view of a reusable `ImageData` buffer.
 - [Controls](src/ui/controls.ts) maps pointer coordinates to grid cells and connects the palette, brush, and playback controls.
@@ -54,6 +55,21 @@ The simulation uses a **300 × 200** cellular automaton. Each cell corresponds t
 The [main loop](src/main.ts) renders on `requestAnimationFrame`. The [simulation engine](src/simulation/engine.ts) schedules 60 fixed ticks per second and limits catch-up to four ticks per frame after a stall. Step uses the same physics as continuous playback. Resuming skips the time spent paused.
 
 The FPS display measures rendered frames over half-second intervals, including while physics is paused. The particle count includes every occupied cell, including stationary stone.
+
+### Liquid flow
+
+Liquids try to fall straight down, then diagonally. When blocked, they look for a clear horizontal path and stop at the first obstruction or drop. The engine swaps the source and destination once per move. A density swap moves both particles and marks both as updated for the rest of the tick.
+
+The [default dispersion rates](src/simulation/elements.ts) limit horizontal travel to **4 cells per tick for water**, **1 for oil**, and **1 for acid**. Each grid has its own settings. Set a rate to zero to disable sideways flow while keeping gravity and density swaps active.
+
+```ts
+import { Element } from './src/simulation/elements'
+import { Grid } from './src/simulation/grid'
+
+const grid = new Grid()
+grid.dispersionRate[Element.Water] = 6
+grid.dispersionRate[Element.Oil] = 2
+```
 
 ## Static hosting
 

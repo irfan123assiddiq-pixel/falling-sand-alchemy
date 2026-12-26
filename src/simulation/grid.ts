@@ -1,4 +1,4 @@
-import { Element, isGas, type ElementId } from './elements'
+import { defaultDispersionRate, Element, isGas, type ElementId } from './elements'
 
 export const WIDTH = 300
 export const HEIGHT = 200
@@ -9,6 +9,7 @@ export class Grid {
   readonly cells: Uint8Array
   readonly lifetime: Uint8Array
   readonly updated: Uint8Array
+  readonly dispersionRate = { ...defaultDispersionRate }
   count = 0
   tick = 0
 

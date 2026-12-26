@@ -13,10 +13,19 @@ export const Element = {
 
 export type ElementId = (typeof Element)[keyof typeof Element]
 
+// Maximum horizontal travel in cells per tick. Gravity is always one row.
+export const defaultDispersionRate = {
+  [Element.Water]: 4,
+  [Element.Oil]: 1,
+  [Element.Acid]: 1,
+}
+
+export type LiquidId = keyof typeof defaultDispersionRate
+
 export function isGas(id: number) {
   return id === Element.Smoke || id === Element.Steam
 }
 
-export function isLiquid(id: number) {
-  return id === Element.Water || id === Element.Oil || id === Element.Acid
+export function isLiquid(id: number): id is LiquidId {
+  return id in defaultDispersionRate
 }
