@@ -1,10 +1,15 @@
 # Falling Sand Alchemy
 
+[![CI](https://github.com/irfan123assiddiq-pixel/falling-sand-alchemy/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/irfan123assiddiq-pixel/falling-sand-alchemy/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages](https://github.com/irfan123assiddiq-pixel/falling-sand-alchemy/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/irfan123assiddiq-pixel/falling-sand-alchemy/actions/workflows/deploy.yml)
+
 A browser-based particle sandbox built with **TypeScript**, **Vite**, and **HTML5 Canvas**. Paint a landscape, carve a channel through rock, or drop sand into a pool and watch it settle beneath the water.
 
 ![Falling Sand Alchemy with a moonlit sandbox, element palette, brush controls and three scene previews](docs/preview.png)
 
 ## Play
+
+**[Play Falling Sand Alchemy in your browser](https://irfan123assiddiq-pixel.github.io/falling-sand-alchemy/)**
 
 Choose sand, water, stone, wood, fire, oil, acid, smoke, or steam. Hover, focus or tap a tool to see what it does. Draw over the night sky or switch off **Scenery** to use a dotted grid. Only the foreground particles interact.
 
@@ -63,6 +68,7 @@ Open the local URL printed by Vite. On Windows, use `npm.cmd` if PowerShell bloc
 | --- | --- |
 | `npm test` | Run the Vitest suite once |
 | `npm run build` | Type-check in strict mode and build the static site in `dist/` |
+| `node scripts/check-pages.mjs` | Check the built page's asset paths and files before publishing |
 | `npm run preview` | Serve the production build locally |
 
 ## Engine
@@ -128,6 +134,10 @@ grid.dispersionRate[Element.Water] = 6
 grid.dispersionRate[Element.Oil] = 2
 ```
 
-## Static hosting
+## CI and deployment
 
-The production build uses relative asset paths so it can be served from a GitHub Pages project subdirectory such as `/falling-sand-alchemy/`. Publish the contents of `dist/` to a static host after a successful build.
+[CI](.github/workflows/ci.yml) runs `npm ci`, `npm test` and `npm run build` on Node.js 24 for pushes and pull requests targeting `main`.
+
+[Deploy to GitHub Pages](.github/workflows/deploy.yml) runs on pushes to `main` and can also be started manually from the Actions tab on `main`. It tests the game, builds it and checks the asset paths before uploading `dist/`. A separate job publishes that artifact to the `github-pages` environment only after all checks pass.
+
+Vite uses `/falling-sand-alchemy/` as the base path for the project site. To check the production assets locally, run `npm run build` followed by `npm run preview` and open the URL printed by Vite.
