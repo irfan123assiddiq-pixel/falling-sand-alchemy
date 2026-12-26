@@ -4,10 +4,121 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>falling-sand-alchemy</title>
+    <meta name="theme-color" content="#0e0c1d" />
+    <meta name="description" content="Paint with sand, water, fire and more in a pixel art particle sandbox." />
+    <title>Falling Sand Alchemy</title>
   </head>
   <body>
-    <div id="app"></div>
+    <main>
+      <header>
+        <h1>
+          <img src="/favicon.svg" class="flask" alt="" />
+          <span>Falling Sand Alchemy</span>
+          <img src="/src/assets/title.svg" alt="" />
+        </h1>
+        <button id="help" aria-label="How to play" aria-haspopup="dialog">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M6 1h8v2h3v3h2v8h-2v3h-3v2H6v-2H3v-3H1V6h2V3h3z" fill="none" stroke="currentColor" stroke-width="2"/>
+            <path d="M7 6h1V5h4v1h1v3h-1v1h-1v2H9V9h2V7H9v1H7zm2 8h2v2H9z"/>
+          </svg>
+          <span>How to play</span>
+        </button>
+        <button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M1 1h7v2H3v5H1zm11 0h7v7h-2V3h-5zM1 12h2v5h5v2H1zm16 0h2v7h-7v-2h5z"/>
+          </svg>
+        </button>
+      </header>
+
+      <div class="workspace">
+        <section class="panel stage" aria-label="Simulation">
+          <div class="stats">
+            <span id="status">Running</span>
+            <span class="metric">
+              <svg viewBox="0 0 20 20" aria-hidden="true" class="pulse">
+                <path d="M0 11h4l3-8 5 14 3-8 1 2h4" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+              <span id="fps">–</span> FPS
+            </span>
+            <span class="metric">
+              <svg viewBox="0 0 20 20" aria-hidden="true" class="particles">
+                <path d="M1 3h5v5H1zm9-2h4v4h-4zM7 9h5v5H7zm8-2h4v4h-4zM1 14h3v3H1zm13 1h4v4h-4z"/>
+              </svg>
+              <span id="count">0</span> Particles
+            </span>
+          </div>
+          <div class="surface">
+            <canvas id="simulation" width="300" height="200" aria-label="Particle sandbox. Drag to draw, right-click to erase.">
+              This game requires a browser with Canvas support.
+            </canvas>
+            <div id="cursor" hidden></div>
+          </div>
+        </section>
+
+        <aside class="panel tools" aria-label="Simulation controls">
+          <h2>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M0 0h7v7H0zm9 0h7v7H9zM0 9h7v7H0zm9 0h7v7H9z"/>
+            </svg>
+            Elements
+          </h2>
+          <div id="palette" role="group" aria-label="Select a material or eraser"></div>
+          <section class="brush">
+            <h2>
+              <svg viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M1 17v-2h1v-4h1V9h4v1h1v1h1v3H8v2H6v1zm6-10h2V5h2V3h2V1h4v4h-2v2h-2v2h-2v2h-1V9H8V8H7z"/>
+              </svg>
+              <label for="size">Brush size</label>
+              <output for="size" id="diameter"></output>
+            </h2>
+            <div class="slider">
+              <button id="smaller" aria-label="Decrease brush size">−</button>
+              <input type="range" id="size" min="1" max="25" value="7" />
+              <button id="larger" aria-label="Increase brush size">+</button>
+            </div>
+          </section>
+          <div class="playback">
+            <button id="pause">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path id="pause-icon" d="M2 1h4v14H2zm8 0h4v14h-4z"/>
+                <path id="play-icon" d="M3 1h2v1h2v1h2v1h2v1h2v2h2v2h-2v2h-2v1H9v1H7v1H5v1H3z"/>
+              </svg>
+              <span>Pause</span>
+            </button>
+            <button id="reset" title="Restore starting scene" aria-label="Restore starting scene">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M2 2v6h6M3 7l3-3h2V3h6v2h2v2h2v7h-2v2h-2v2H7v-2H5v-2H3v-2" fill="none" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </button>
+            <button id="clear" title="Clear canvas" aria-label="Clear canvas">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M7 1h6v2h5v2H2V3h5zM4 7h2v10h8V7h2v11h-1v1H5v-1H4zm4 0h1v8H8zm3 0h1v8h-1z"/>
+              </svg>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <footer>
+        <span><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M3 0h8v2h2v13h-2v2H3v-2H1V2h2zm5 2v5h3V2zM3 9v5h2v1h4v-1h2V9z" fill-rule="evenodd"/></svg> Left click to draw</span>
+        <span><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M3 0h8v2h2v13h-2v2H3v-2H1V2h2zm0 2v5h3V2zM3 9v5h2v1h4v-1h2V9z" fill-rule="evenodd"/></svg> Right click to erase</span>
+        <span><kbd>Space</kbd> Pause</span>
+        <span class="resolution">300 × 200 px</span>
+      </footer>
+    </main>
+    <canvas id="landscape" aria-hidden="true"></canvas>
+    <dialog aria-labelledby="instructions">
+      <h2 id="instructions">How to play</h2>
+      <p>Pick an element, then hold or drag on the canvas to paint. Use the eraser or hold the right mouse button to remove particles.</p>
+      <p>Try dropping sand into water, lighting wood or oil, or pouring acid on stone. Pause to build before gravity takes over.</p>
+      <dl>
+        <dt>Choose a tool</dt><dd>1 – 8</dd>
+        <dt>Change brush size</dt><dd>Scroll or − / +</dd>
+        <dt>Pause or resume</dt><dd>Space</dd>
+      </dl>
+      <p>The circular arrow restores the starting scene. The trash can clears the entire canvas.</p>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
