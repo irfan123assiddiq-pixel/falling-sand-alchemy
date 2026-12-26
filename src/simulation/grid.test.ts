@@ -8,13 +8,31 @@ describe('Grid', () => {
   it('initializes a 300 × 200 empty world with aligned byte buffers', () => {
     const grid = new Grid()
     expect([grid.width, grid.height]).toEqual([300, 200])
-    for (const buffer of [grid.cells, grid.lifetime, grid.updated]) {
+    for (const buffer of [grid.cells, grid.life, grid.colorVariant, grid.updated]) {
       expect(buffer).toBeInstanceOf(Uint8Array)
       expect(buffer).toHaveLength(60_000)
       expect(buffer.every(value => value === 0)).toBe(true)
     }
     expect(grid.count).toBe(0)
     expect(grid.tick).toBe(0)
+  })
+
+  it('moves both particle attributes during a swap and clears them on erasure', () => {
+    const grid = new Grid(1, 2, () => 0.5)
+    grid.set(0, Element.Fire)
+    grid.set(1, Element.Steam)
+    expect([...grid.life]).toEqual([21, 90])
+    expect(grid.colorVariant[0]).toBe(128)
+    grid.colorVariant[1] = 77
+    grid.swap(0, 1)
+    expect([...grid.life]).toEqual([90, 21])
+    expect([...grid.colorVariant]).toEqual([77, 128])
+    grid.set(0, Element.Empty)
+    expect(grid.life[0]).toBe(0)
+    expect(grid.colorVariant[0]).toBe(0)
+    grid.clear()
+    expect([...grid.colorVariant]).toEqual([0, 0])
+    expect([...grid.life]).toEqual([0, 0])
   })
 
   it('keeps custom grids independent and resets all particle state', () => {

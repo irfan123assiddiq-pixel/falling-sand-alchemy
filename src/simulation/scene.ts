@@ -30,7 +30,7 @@ export function loadScene(grid: Grid) {
 
   for (let y = 18; y < 104; y++) {
     for (let x = 66; x <= 72; x++) {
-      if (Math.random() < 0.8 - Math.abs(x - 69) * 0.2) grid.set(y * width + x, Element.Sand)
+      if (grid.random() < 0.8 - Math.abs(x - 69) * 0.2) grid.set(y * width + x, Element.Sand)
     }
   }
 }

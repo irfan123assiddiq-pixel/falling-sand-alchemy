@@ -6,11 +6,11 @@ A browser-based particle sandbox built with **TypeScript**, **Vite**, and **HTML
 
 ## Play
 
-Choose sand, water, stone, wood, fire, oil, or acid. The starting landscape is fully editable. Clear the canvas for a blank grid, or use the circular arrow to restore the scene.
+Choose sand, water, stone, wood, fire, oil, acid, smoke, or steam. The starting landscape is fully editable. Clear the canvas for a blank grid, or use the circular arrow to restore the scene.
 
 | Action | Mouse and keyboard | Touch |
 | --- | --- | --- |
-| Select a tool | Click a tool or press `1`–`8` | Tap a tool |
+| Select a tool | Click a tool or press `1`–`9` or `0` | Tap a tool |
 | Draw | Click and hold or drag | Touch and hold or drag |
 | Erase | Right-click and drag or select the eraser | Select the eraser and drag |
 | Resize the brush | Scroll over the canvas, press `−` / `+`, or use the slider | Drag the slider or tap `−` / `+` |
@@ -20,7 +20,7 @@ Choose sand, water, stone, wood, fire, oil, or acid. The starting landscape is f
 
 To inspect gravity one tick at a time, pause the scene, clear the canvas, and draw a flat stone ledge. Place sand above it and press `.` repeatedly. Each grain falls one cell per tick, tries an open diagonal if blocked, and settles when all three cells below it are occupied.
 
-Try building a stone basin while paused. Add water, pour oil on top, then resume the simulation and ignite the oil. Fire can produce smoke, and contact with water produces steam.
+Try drawing a trail of oil on a stone ledge while paused. Light one end and press `.` to watch the fire travel. Add water to make steam, or paint smoke (`9`) and steam (`0`) side by side to compare their lifecycles.
 
 ## Run locally
 
@@ -45,7 +45,7 @@ Open the local URL printed by Vite. On Windows, use `npm.cmd` if PowerShell bloc
 
 The simulation uses a **300 × 200** cellular automaton. Each cell corresponds to one logical canvas pixel. Resizing the page changes the displayed size while preserving all 60,000 cells.
 
-- [Grid](src/simulation/grid.ts) stores element IDs, lifetimes, and update flags in parallel one-dimensional `Uint8Array` buffers. The particle counter tracks occupied cells.
+- [Grid](src/simulation/grid.ts) stores element IDs, `life`, `colorVariant`, and update flags in parallel one-dimensional `Uint8Array` buffers. Both attributes travel with the particle when cells swap. The particle counter tracks occupied cells.
 - [Physics](src/simulation/physics.ts) scans from bottom to top, alternating horizontal direction each tick. Update flags prevent a moved particle from moving again during the same tick.
 - [Liquids](src/simulation/liquids.ts) handles horizontal flow and density swaps. Sand sinks through water and oil. Water sinks through oil, leaving oil on top.
 - [Reactions](src/simulation/reactions.ts) handles combustion, evaporation, corrosion, and short-lived particles separately from movement.
@@ -55,6 +55,36 @@ The simulation uses a **300 × 200** cellular automaton. Each cell corresponds t
 The [main loop](src/main.ts) renders on `requestAnimationFrame`. The [simulation engine](src/simulation/engine.ts) schedules 60 fixed ticks per second and limits catch-up to four ticks per frame after a stall. Step uses the same physics as continuous playback. Resuming skips the time spent paused.
 
 The FPS display measures rendered frames over half-second intervals, including while physics is paused. The particle count includes every occupied cell, including stationary stone.
+
+### Alchemy
+
+Reactions happen before motion. Fire and acid check the eight cells around them, including diagonals. Newly created particles wait until the next tick before moving or reacting.
+
+| Contact or event | Result |
+| --- | --- |
+| Fire touches water | Water becomes steam and the flame goes out. This takes priority over ignition. |
+| Fire touches oil | Adjacent oil ignites. The chain advances one layer per tick. |
+| Fire touches wood | The flame stays near the fuel and emits sparks. It ignites a neighboring log by the end of its life. |
+| Fire expires | A flame on wood leaves smoke. A free flame has a 15% chance of leaving smoke. |
+| Smoke and steam rise | Smoke fades away. Steam condenses into water. Both start with 60–119 ticks of life. |
+| Acid touches stone, wood, or sand | The acid and one adjacent solid disappear. |
+
+Free flames start with 12–29 ticks of life. Burning wood produces longer-lived flames lasting 90–149 ticks. Water can extinguish either kind early.
+
+### Reproducible simulations
+
+Pass a function returning numbers in `[0, 1)` as the third argument to `Grid`. A fresh generator with the same seed reproduces the same scene given identical inputs and ticks. Rendering reads the particle buffers without consuming simulation randomness.
+
+```ts
+import { seededRandom } from './src/random'
+import { Grid } from './src/simulation/grid'
+import { loadScene } from './src/simulation/scene'
+import { step } from './src/simulation/physics'
+
+const grid = new Grid(300, 200, seededRandom(42))
+loadScene(grid)
+step(grid)
+```
 
 ### Liquid flow
 

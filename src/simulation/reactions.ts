@@ -1,49 +1,95 @@
 import { Element, isGas } from './elements'
 import type { Grid } from './grid'
 
-function reactWith(grid: Grid, index: number, other: number) {
-  const id = grid.cells[other]
-  if (grid.cells[index] === Element.Acid) {
-    if (id === Element.Stone || id === Element.Wood || id === Element.Sand) {
-      grid.set(other, Element.Empty)
-      grid.set(index, Element.Empty)
-      return true
-    }
-    return false
-  }
+const WOOD_IGNITION_CHANCE = 0.002
+const SPARK_CHANCE = 0.7
+const SMOKE_CHANCE = 0.15
 
-  if (id === Element.Water) {
-    grid.set(other, Element.Steam)
-    grid.set(index, Element.Empty)
-    return true
+function burn(grid: Grid, index: number, wood: number) {
+  const { cells, life, width } = grid
+  const expired = life[index] <= 1
+  if (wood !== -1) {
+    // A flame can spread early, but always consumes fuel by the end of its life.
+    if (expired || grid.random() < WOOD_IGNITION_CHANCE) {
+      grid.set(wood, Element.Fire, 90 + grid.random() * 60)
+    }
+    if (!expired) {
+      grid.updated[index] = 1
+      const above = index - width
+      if (above >= 0 && cells[above] === Element.Empty && grid.random() < SPARK_CHANCE) {
+        grid.set(above, Element.Fire)
+      }
+    }
   }
-  if (id === Element.Oil || (id === Element.Wood && Math.random() < 0.002)) {
-    grid.set(other, Element.Fire)
+  if (expired) {
+    const smoke = wood !== -1 || grid.random() < SMOKE_CHANCE
+    grid.set(index, smoke ? Element.Smoke : Element.Empty)
+  } else {
+    life[index]--
   }
-  return false
 }
 
-export function react(grid: Grid, index: number, x: number) {
-  const { cells, width, lifetime } = grid
-  const id = cells[index]
-  if (id === Element.Fire || id === Element.Acid) {
-    if ((index >= width && reactWith(grid, index, index - width))
-      || (index + width < cells.length && reactWith(grid, index, index + width))
-      || (x > 0 && reactWith(grid, index, index - 1))
-      || (x + 1 < width && reactWith(grid, index, index + 1))) return true
-  }
+function reactWithNeighbors(grid: Grid, index: number, x: number) {
+  const { cells, width, updated } = grid
+  const acid = cells[index] === Element.Acid
+  const left = x === 0 ? 0 : -1
+  const right = x === width - 1 ? 0 : 1
+  const top = index < width ? index : index - width
+  const bottom = index + width >= cells.length ? index : index + width
+  let wood = -1
+  let hasOil = false
 
-  if (id === Element.Fire && cells[index + width] === Element.Wood) {
-    // Flames stay at the fuel surface and release short-lived sparks.
-    const above = index - width
-    if (cells[above] === Element.Empty && Math.random() < 0.7) grid.set(above, Element.Fire)
-    return true
+  // Check all eight neighbors for water before igniting any fuel.
+  for (let row = top; row <= bottom; row += width) {
+    for (let other = row + left; other <= row + right; other++) {
+      if (other === index || updated[other]) continue
+      const id = cells[other]
+      if (acid) {
+        if (id === Element.Stone || id === Element.Wood || id === Element.Sand) {
+          grid.set(other, Element.Empty)
+          grid.set(index, Element.Empty)
+          return
+        }
+        continue
+      }
+      if (id === Element.Water) {
+        grid.set(other, Element.Steam)
+        grid.set(index, Element.Empty)
+        return
+      }
+      if (id === Element.Oil) hasOil = true
+      // Prefer the log directly beneath the flame when several are in reach.
+      if (id === Element.Wood && (wood === -1 || other === index + width)) wood = other
+    }
   }
+  if (acid) return
 
-  if ((id === Element.Fire || isGas(id)) && --lifetime[index] === 0) {
-    const smoke = id === Element.Fire && Math.random() < 0.15
-    grid.set(index, smoke ? Element.Smoke : Element.Empty)
-    return true
+  if (hasOil) {
+    for (let row = top; row <= bottom; row += width) {
+      for (let other = row + left; other <= row + right; other++) {
+        if (cells[other] === Element.Oil && !updated[other]) grid.set(other, Element.Fire)
+      }
+    }
   }
-  return false
+  burn(grid, index, wood)
+}
+
+// Resolve contacts before movement so liquids cannot escape a flame by scan order.
+// Grid.set marks products as updated, limiting propagation to one layer per tick.
+export function applyReactions(grid: Grid, direction: 1 | -1) {
+  const { width, height, cells, life, updated } = grid
+  const start = direction === 1 ? 0 : width - 1
+  for (let y = height - 1; y >= 0; y--) {
+    for (let x = start; x >= 0 && x < width; x += direction) {
+      const index = y * width + x
+      if (updated[index]) continue
+      const id = cells[index]
+      if (id === Element.Fire || id === Element.Acid) {
+        reactWithNeighbors(grid, index, x)
+      } else if (isGas(id)) {
+        if (life[index] > 1) life[index]--
+        else grid.set(index, id === Element.Steam ? Element.Water : Element.Empty)
+      }
+    }
+  }
 }

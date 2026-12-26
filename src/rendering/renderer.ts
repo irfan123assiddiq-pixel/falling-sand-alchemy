@@ -18,20 +18,19 @@ const fire = palette(0xff411a, 0xff6e14, 0xffaa17, 0xffe34c, 0xfffcc0)
 const glow = palette(0x481521, 0xa62610, 0xf84410, 0xff8a10)
 const oil = palette(0xdeacff, 0x9957dc, 0x692eaa)
 const acid = palette(0xe6ff84, 0x9ceb34, 0x60b62a)
-const smoke = palette(0x252536, 0x3b394e, 0x5b5666)
-const steam = palette(0x656580, 0x909ab0, 0xcad6ed)
+const smoke = palette(0x181825, 0x242333, 0x333144, 0x454256, 0x575369, 0x6b6577)
+const steam = palette(0x799fc6, 0x93b9db, 0xb4d3eb, 0xddeeff)
 
 export function createRenderer(canvas: HTMLCanvasElement, grid: Grid) {
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Canvas 2D is unavailable')
 
-  const { width, height, cells, lifetime } = grid
+  const { width, height, cells, life, colorVariant } = grid
   canvas.width = width
   canvas.height = height
   const frame = context.createImageData(width, height)
   const pixels = new Uint32Array(frame.data.buffer)
   const depth = new Uint16Array(width)
-  const grain = Uint8Array.from(cells, () => Math.random() * 256)
 
   return function render() {
     depth.fill(0)
@@ -40,14 +39,14 @@ export function createRenderer(canvas: HTMLCanvasElement, grid: Grid) {
       if (id === Element.Empty) {
         pixels[i] = 0
         // Give nearby sparks a shared glow without adding simulation cells.
-        if (cells[i + width] === Element.Fire) pixels[i] = glow[lifetime[i + width] >> 3]
-        else if (cells[i - width] === Element.Fire) pixels[i] = glow[lifetime[i - width] >> 3]
+        if (cells[i + width] === Element.Fire) pixels[i] = glow[Math.min(3, life[i + width] >> 3)]
+        else if (cells[i - width] === Element.Fire) pixels[i] = glow[Math.min(3, life[i - width] >> 3)]
         continue
       }
       const x = i % width
       const y = Math.floor(i / width)
       const d = depth[x] = cells[i - width] === id ? depth[x] + 1 : 0
-      const noise = grain[i]
+      const noise = colorVariant[i]
       switch (id) {
         case Element.Sand: {
           const band = Math.min(4, 1 + Math.floor((d + (noise % 7)) / 16))
@@ -57,7 +56,7 @@ export function createRenderer(canvas: HTMLCanvasElement, grid: Grid) {
         case Element.Stone: {
           const row = Math.floor((y + Math.floor(x / 8) % 2) / 6)
           const block = Math.floor((x + row * 5) / 10)
-          const shade = grain[(row * width + block) % grain.length] % 3
+          const shade = ((row * 31) ^ (block * 13)) % 3
           pixels[i] = stone[d === 0 ? 0 : d < 3 ? 1 : 2 + shade + (noise < 18 ? 1 : 0)]
           break
         }
@@ -68,14 +67,16 @@ export function createRenderer(canvas: HTMLCanvasElement, grid: Grid) {
           break
         }
         case Element.Wood:
-          pixels[i] = wood[d === 0 ? 0 : y % 5 === 4 ? 3 : 1 + (grain[i - x % 4] % 2)]
+          pixels[i] = wood[d === 0 ? 0 : y % 5 === 4 ? 3 : 1 + (colorVariant[i - x % 4] % 2)]
           break
         case Element.Fire:
-          pixels[i] = fire[cells[i + width] === Element.Wood ? 4 : Math.min(4, lifetime[i] >> 2)]
+          pixels[i] = fire[Math.min(4, (life[i] + (noise & 3)) >> 2)]
           break
         case Element.Steam:
+          pixels[i] = steam[Math.min(3, (life[i] + (noise & 15)) >> 5)]
+          break
         case Element.Smoke:
-          pixels[i] = (id === Element.Steam ? steam : smoke)[lifetime[i] >> 5]
+          pixels[i] = smoke[Math.min(5, (life[i] + (noise & 7)) >> 4)]
           break
         case Element.Acid:
         case Element.Oil:

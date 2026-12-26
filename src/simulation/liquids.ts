@@ -42,6 +42,6 @@ function tryFlow(grid: Grid, index: number, x: number, direction: number, rate: 
 export function spread(grid: Grid, index: number, x: number, id: LiquidId) {
   const rate = grid.dispersionRate[id]
   if (rate <= 0) return
-  const direction = Math.random() < 0.5 ? -1 : 1
+  const direction = grid.random() < 0.5 ? -1 : 1
   if (!tryFlow(grid, index, x, direction, rate)) tryFlow(grid, index, x, -direction, rate)
 }

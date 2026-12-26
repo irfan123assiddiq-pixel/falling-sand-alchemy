@@ -1,14 +1,12 @@
+import { seededRandom } from '../random'
+
 // A low-resolution backdrop, drawn only on load and resize.
 export function drawLandscape(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
   const w = canvas.width = Math.ceil(innerWidth / 3)
   const h = canvas.height = Math.ceil(innerHeight / 3)
-  let seed = 377
-  const random = () => {
-    seed = (seed * 16807) % 2147483647
-    return seed / 2147483647
-  }
+  const random = seededRandom(377)
 
   const sky = ctx.createLinearGradient(0, 0, 0, h)
   sky.addColorStop(0, '#0c0b1b')

@@ -1,7 +1,7 @@
 import { Element, isGas, isLiquid } from './elements'
 import type { Grid } from './grid'
 import { canSink, spread } from './liquids'
-import { react } from './reactions'
+import { applyReactions } from './reactions'
 
 function move(grid: Grid, from: number, to: number) {
   const target = grid.cells[to]
@@ -17,7 +17,7 @@ function move(grid: Grid, from: number, to: number) {
 
 // The center is directly below, above, or at the particle's current position.
 function trySides(grid: Grid, index: number, x: number, center: number) {
-  const direction = Math.random() < 0.5 ? -1 : 1
+  const direction = grid.random() < 0.5 ? -1 : 1
   if (x + direction >= 0 && x + direction < grid.width && move(grid, index, center + direction)) {
     return true
   }
@@ -27,13 +27,12 @@ function trySides(grid: Grid, index: number, x: number, center: number) {
 function update(grid: Grid, index: number, x: number) {
   const id = grid.cells[index]
   if (id === Element.Empty || id === Element.Stone || id === Element.Wood) return
-  if (id !== Element.Sand && react(grid, index, x)) return
 
   const rises = isGas(id) || id === Element.Fire
   const next = index + (rises ? -grid.width : grid.width)
 
   if (next >= 0 && next < grid.cells.length) {
-    const drift = rises && Math.random() < 0.35
+    const drift = rises && grid.random() < 0.35
     if (drift && trySides(grid, index, x, next)) return
     if (move(grid, index, next)) return
     if (!drift && trySides(grid, index, x, next)) return
@@ -45,6 +44,7 @@ function update(grid: Grid, index: number, x: number) {
 export function step(grid: Grid) {
   grid.updated.fill(0)
   const direction = grid.tick % 2 === 0 ? 1 : -1
+  applyReactions(grid, direction)
   const start = direction === 1 ? 0 : grid.width - 1
   for (let y = grid.height - 1; y >= 0; y--) {
     for (let x = start; x >= 0 && x < grid.width; x += direction) {

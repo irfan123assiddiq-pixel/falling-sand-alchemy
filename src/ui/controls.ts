@@ -8,7 +8,9 @@ const tools = [
   ['Stone', Element.Stone], ['Wood', Element.Wood],
   ['Fire', Element.Fire], ['Oil', Element.Oil],
   ['Acid', Element.Acid], ['Eraser', Element.Empty],
+  ['Smoke', Element.Smoke], ['Steam', Element.Steam],
 ] as const
+const shortcuts = '1234567890'
 
 export function setupControls(canvas: HTMLCanvasElement, simulation: Simulation) {
   const { grid } = simulation
@@ -27,8 +29,9 @@ export function setupControls(canvas: HTMLCanvasElement, simulation: Simulation)
 
   const buttons = tools.map(([label], index) => {
     const button = document.createElement('button')
+    button.setAttribute('aria-keyshortcuts', shortcuts[index])
     button.innerHTML = `
-      <span aria-hidden="true">${index + 1}</span>
+      <span aria-hidden="true">${shortcuts[index]}</span>
       <svg viewBox="0 0 18 16" aria-hidden="true">
         <use href="${import.meta.env.BASE_URL}elements.svg#${label.toLowerCase()}" />
       </svg>
@@ -139,7 +142,8 @@ export function setupControls(canvas: HTMLCanvasElement, simulation: Simulation)
     if (event.key === '.' && !event.repeat) stepOnce()
     if (event.key === '-' || event.key === '_') resize(size.valueAsNumber - 1)
     if (event.key === '+' || event.key === '=') resize(size.valueAsNumber + 1)
-    if (/^[1-8]$/.test(event.key)) selectTool(Number(event.key) - 1)
+    const index = shortcuts.indexOf(event.key)
+    if (index !== -1) selectTool(index)
   })
 
   const fullscreen = document.querySelector<HTMLButtonElement>('#fullscreen')!
