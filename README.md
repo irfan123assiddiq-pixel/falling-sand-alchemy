@@ -2,11 +2,11 @@
 
 A browser-based particle sandbox built with **TypeScript**, **Vite**, and **HTML5 Canvas**. Paint a landscape, carve a channel through rock, or drop sand into a pool and watch it settle beneath the water.
 
-![Neon green acid dissolving a sand dune beside water and a campfire in Falling Sand Alchemy](docs/preview.png)
+![Falling Sand Alchemy with a moonlit sandbox, element palette, brush controls and three scene previews](docs/preview.png)
 
 ## Play
 
-Choose sand, water, stone, wood, fire, oil, acid, smoke, or steam. The starting landscape is fully editable. Clear the canvas for a blank grid, or use the circular arrow to restore the scene.
+Choose sand, water, stone, wood, fire, oil, acid, smoke, or steam. Hover, focus or tap a tool to see what it does. Draw over the night sky or switch off **Scenery** to use a dotted grid. Only the foreground particles interact.
 
 | Action | Mouse and keyboard | Touch |
 | --- | --- | --- |
@@ -15,8 +15,30 @@ Choose sand, water, stone, wood, fire, oil, acid, smoke, or steam. The starting 
 | Erase | Right-click and drag or select the eraser | Select the eraser and drag |
 | Resize the brush | Scroll over the canvas, press `−` / `+`, or use the slider | Drag the slider or tap `−` / `+` |
 | Pause or resume | Press `Space` or click the playback button | Tap the playback button |
-| Advance one tick and pause | Press `.` or click Step | Tap the triangle with a vertical bar |
-| Clear all particles | Click the trash can | Tap the trash can |
+| Advance one tick and pause | Press `.` or click Step | Tap Step |
+| Clear particles and hide scenery | Click Clear | Tap the trash can |
+| Restart the selected scene | Press `R` or click Reset | Tap Reset |
+| Restore the starting landscape | Press `H` or click the home icon | Tap the home icon |
+| Save / Load | Press `S` / `L` | Tap the disk / folder |
+| Toggle scenery | Press `B` | Tap Scenery |
+| Fullscreen (where supported) | Press `F` | Tap the four corners icon |
+| How to play | Press `?` | Tap the question mark |
+
+### Scene presets
+
+Choose a preset to replace the current world. Pause first to study a scene before its first tick. Reset rebuilds the active scene and keeps the current playback mode.
+
+- **Burning Forest** starts fires in a grove of wooden pines. Try stopping the spread with water or clearing a gap between trees.
+- **Acid Laboratory** exposes stone, wood and sand to three streams of acid. Watch the green fumes as the samples dissolve.
+- **Oil and Water** pours water into a layer of floating oil as sand falls between the two reservoirs.
+
+### Save and load
+
+**Save** overwrites one slot in this browser's `localStorage` for the current site. Save before switching presets or clearing the canvas. **Load** restores the particles, lifetimes, colors, corrosion, tick, selected scene, tool, brush size, scenery and playback state. It works after a reload. Clearing site data removes the save.
+
+The [save format](src/ui/save.ts) stores four byte buffers as Base64 in a versioned JSON record. Loading validates the entire record before changing the grid. Missing or invalid saves leave the current scene intact.
+
+### Experiments
 
 To inspect gravity one tick at a time, pause the scene, clear the canvas, and draw a flat stone ledge. Place sand above it and press `.` repeatedly. Each grain falls one cell per tick, tries an open diagonal if blocked, and settles when all three cells below it are occupied.
 
@@ -52,7 +74,8 @@ The simulation uses a **300 × 200** cellular automaton. Each cell corresponds t
 - [Liquids](src/simulation/liquids.ts) handles horizontal flow and density swaps. Sand sinks through water and oil. Water sinks through oil, leaving oil on top.
 - [Reactions](src/simulation/reactions.ts) handles combustion, evaporation, corrosion, and short-lived particles separately from movement.
 - [Rendering](src/rendering/renderer.ts) writes packed colors through a `Uint32Array` view of a reusable `ImageData` buffer.
-- [Controls](src/ui/controls.ts) maps pointer coordinates to grid cells and connects the palette, brush, and playback controls.
+- [Scenes](src/simulation/scene.ts) builds each preset from ordinary particles. [Scenery and previews](src/rendering/landscape.ts) use separate static canvases outside the frame loop.
+- [Brush controls](src/ui/brush.ts) map pointer coordinates to grid cells and interpolate strokes. [Playback controls](src/ui/controls.ts) handle shortcuts, scenes and storage.
 
 The [main loop](src/main.ts) renders on `requestAnimationFrame`. The [simulation engine](src/simulation/engine.ts) schedules 60 fixed ticks per second and limits catch-up to four ticks per frame after a stall. Step uses the same physics as continuous playback. Resuming skips the time spent paused.
 

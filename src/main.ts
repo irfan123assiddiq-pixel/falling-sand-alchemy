@@ -1,8 +1,7 @@
 import './style.css'
-import { drawLandscape } from './rendering/landscape'
+import { drawLandscape, drawPreviews, drawScenery } from './rendering/landscape'
 import { createRenderer } from './rendering/renderer'
 import { Simulation } from './simulation/engine'
-import { loadScene } from './simulation/scene'
 import { setupControls } from './ui/controls'
 
 const backdrop = document.querySelector<HTMLCanvasElement>('#landscape')!
@@ -15,8 +14,9 @@ const render = createRenderer(canvas, grid)
 const controls = setupControls(canvas, simulation)
 
 drawLandscape(backdrop)
+drawScenery(document.querySelector<HTMLCanvasElement>('#scenery')!)
+drawPreviews()
 window.addEventListener('resize', () => drawLandscape(backdrop))
-loadScene(grid)
 
 let sampleStart: number | undefined
 let frames = 0
