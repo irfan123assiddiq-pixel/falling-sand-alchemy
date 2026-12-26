@@ -265,10 +265,15 @@ input::-moz-range-thumb {
   background: var(--accent);
 }
 
-.playback { gap: 10px; }
-.playback button { min-width: 46px; height: 44px; }
-#pause { flex: 1; color: #ffe3a3; }
-#pause svg { width: 16px; }
+.playback {
+  display: grid;
+  grid-template-columns: 2.3fr repeat(3, 1fr);
+  gap: 3%;
+}
+.playback button { height: 44px; }
+#pause { gap: 6px; color: #ffe3a3; }
+#pause svg, #step svg { width: 16px; }
+#step { color: #b9e9ff; }
 #play-icon, .paused #pause-icon { display: none; }
 .paused #play-icon { display: block; }
 #clear { color: #ffa49f; }
@@ -310,6 +315,7 @@ form button { width: 100%; height: 44px; }
   #palette { margin-top: 12px; gap: 8px; }
   .brush, .playback { margin-top: 12px; padding-top: 12px; }
   .slider { margin-top: 8px; }
+  #pause { font-size: 14px; }
   footer { margin-top: 14px; }
 }
 
@@ -317,8 +323,7 @@ form button { width: 100%; height: 44px; }
   .workspace { grid-template-columns: minmax(0, 1fr) 220px; }
   #palette button { min-height: 54px; font-size: 14px; }
   #palette svg { width: 27px; height: 24px; }
-  .playback { gap: 6px; }
-  .playback button { min-width: 38px; }
+  #pause { gap: 3px; }
 }
 
 @media (max-width: 800px), (max-width: 960px) and (orientation: portrait) {
@@ -328,7 +333,6 @@ form button { width: 100%; height: 44px; }
   .tools { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
   .tools h2, #palette { grid-column: 1 / -1; }
   #palette button { min-height: 72px; }
-  .playback { justify-content: center; }
   footer { gap: 16px; }
 }
 
@@ -371,7 +375,7 @@ form button { width: 100%; height: 44px; }
   h2 { font-size: 14px; }
   #palette { gap: 6px; }
   #palette button { font-size: 13px; }
-  .playback button { min-width: 60px; }
+  #pause { font-size: 16px; }
   .slider button { width: 40px; height: 36px; }
 }
 

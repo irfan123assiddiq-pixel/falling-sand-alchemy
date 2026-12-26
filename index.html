@@ -78,12 +78,17 @@
             </div>
           </section>
           <div class="playback">
-            <button id="pause">
+            <button id="pause" aria-keyshortcuts="Space">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path id="pause-icon" d="M2 1h4v14H2zm8 0h4v14h-4z"/>
                 <path id="play-icon" d="M3 1h2v1h2v1h2v1h2v1h2v2h2v2h-2v2h-2v1H9v1H7v1H5v1H3z"/>
               </svg>
               <span>Pause</span>
+            </button>
+            <button id="step" title="Step one tick (.)" aria-label="Step one tick" aria-keyshortcuts=".">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M1 2h2v1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3v1H1zm11 0h3v12h-3z"/>
+              </svg>
             </button>
             <button id="reset" title="Restore starting scene" aria-label="Restore starting scene">
               <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -103,6 +108,7 @@
         <span><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M3 0h8v2h2v13h-2v2H3v-2H1V2h2zm5 2v5h3V2zM3 9v5h2v1h4v-1h2V9z" fill-rule="evenodd"/></svg> Left click to draw</span>
         <span><svg viewBox="0 0 14 18" aria-hidden="true"><path d="M3 0h8v2h2v13h-2v2H3v-2H1V2h2zm0 2v5h3V2zM3 9v5h2v1h4v-1h2V9z" fill-rule="evenodd"/></svg> Right click to erase</span>
         <span><kbd>Space</kbd> Pause</span>
+        <span><kbd>.</kbd> Step</span>
         <span class="resolution">300 × 200 px</span>
       </footer>
     </main>
@@ -115,8 +121,9 @@
         <dt>Choose a tool</dt><dd>1 – 8</dd>
         <dt>Change brush size</dt><dd>Scroll or − / +</dd>
         <dt>Pause or resume</dt><dd>Space</dd>
+        <dt>Step one tick</dt><dd>.</dd>
       </dl>
-      <p>The circular arrow restores the starting scene. The trash can clears the entire canvas.</p>
+      <p>Step advances one tick and leaves the simulation paused. The circular arrow restores the scene. The trash can clears the canvas.</p>
       <form method="dialog"><button>Got it</button></form>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

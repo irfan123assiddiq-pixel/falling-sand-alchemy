@@ -15,6 +15,10 @@ Choose sand, water, stone, wood, fire, oil, or acid. The starting landscape is f
 | Erase | Right-click and drag or select the eraser | Select the eraser and drag |
 | Resize the brush | Scroll over the canvas, press `−` / `+`, or use the slider | Drag the slider or tap `−` / `+` |
 | Pause or resume | Press `Space` or click the playback button | Tap the playback button |
+| Advance one tick and pause | Press `.` or click Step | Tap the triangle with a vertical bar |
+| Clear all particles | Click the trash can | Tap the trash can |
+
+To inspect gravity one tick at a time, pause the scene, clear the canvas, and draw a flat stone ledge. Place sand above it and press `.` repeatedly. Each grain falls one cell per tick, tries an open diagonal if blocked, and settles when all three cells below it are occupied.
 
 Try building a stone basin while paused. Add water, pour oil on top, then resume the simulation and ignite the oil. Fire can produce smoke, and contact with water produces steam.
 
@@ -47,7 +51,9 @@ The simulation uses a **300 × 200** cellular automaton. Each cell corresponds t
 - [Rendering](src/rendering/renderer.ts) writes packed colors through a `Uint32Array` view of a reusable `ImageData` buffer.
 - [Controls](src/ui/controls.ts) maps pointer coordinates to grid cells and connects the palette, brush, and playback controls.
 
-The [main loop](src/main.ts) advances physics at a fixed 60 ticks per second, with bounded catch-up after long frames. The FPS display measures rendered frames per second and varies with the browser, device, and workload.
+The [main loop](src/main.ts) renders on `requestAnimationFrame`. The [simulation engine](src/simulation/engine.ts) schedules 60 fixed ticks per second and limits catch-up to four ticks per frame after a stall. Step uses the same physics as continuous playback. Resuming skips the time spent paused.
+
+The FPS display measures rendered frames over half-second intervals, including while physics is paused. The particle count includes every occupied cell, including stationary stone.
 
 ## Static hosting
 

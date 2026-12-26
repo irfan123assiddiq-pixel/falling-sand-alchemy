@@ -15,27 +15,31 @@ function move(grid: Grid, from: number, to: number) {
   return true
 }
 
+// The center is directly below, above, or at the particle's current position.
+function trySides(grid: Grid, index: number, x: number, center: number) {
+  const direction = Math.random() < 0.5 ? -1 : 1
+  if (x + direction >= 0 && x + direction < grid.width && move(grid, index, center + direction)) {
+    return true
+  }
+  return x - direction >= 0 && x - direction < grid.width && move(grid, index, center - direction)
+}
+
 function update(grid: Grid, index: number, x: number) {
   const id = grid.cells[index]
   if (id === Element.Empty || id === Element.Stone || id === Element.Wood) return
-  if (react(grid, index, x)) return
+  if (id !== Element.Sand && react(grid, index, x)) return
 
   const rises = isGas(id) || id === Element.Fire
   const next = index + (rises ? -grid.width : grid.width)
-  const direction = Math.random() < 0.5 ? -1 : 1
-  const first = x + direction >= 0 && x + direction < grid.width
-  const second = x - direction >= 0 && x - direction < grid.width
 
   if (next >= 0 && next < grid.cells.length) {
-    if (rises && first && Math.random() < 0.35 && move(grid, index, next + direction)) return
+    const drift = rises && Math.random() < 0.35
+    if (drift && trySides(grid, index, x, next)) return
     if (move(grid, index, next)) return
-    if (first && move(grid, index, next + direction)) return
-    if (second && move(grid, index, next - direction)) return
+    if (!drift && trySides(grid, index, x, next)) return
   }
-  if (isLiquid(id) || rises) {
-    if (first && move(grid, index, index + direction)) return
-    if (second) move(grid, index, index - direction)
-  }
+  // Sand rests when all three lower cells are blocked. Only fluids spread sideways.
+  if (isLiquid(id) || rises) trySides(grid, index, x, index)
 }
 
 export function step(grid: Grid) {

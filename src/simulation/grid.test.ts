@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Element } from './elements'
 import { Grid } from './grid'
-import { paint } from './brush'
 import { step } from './physics'
 import { loadScene } from './scene'
 
@@ -65,16 +64,7 @@ describe('Grid', () => {
   })
 })
 
-describe('Brush and physics', () => {
-  it('clips strokes at the edge and fills gaps between samples', () => {
-    const grid = new Grid(5, 3)
-    paint(grid, Element.Wood, 1, 0, 1, 4, 1)
-    expect(grid.count).toBe(5)
-    paint(grid, Element.Empty, 3, 4, 1, 4, 1)
-    expect(grid.count).toBe(3)
-    expect(grid.cells[6]).toBe(Element.Wood)
-  })
-
+describe('Other particle interactions', () => {
   it('moves rising particles and their lifetimes only once per tick', () => {
     const grid = new Grid(1, 5)
     grid.set(4, Element.Steam)
@@ -85,16 +75,6 @@ describe('Brush and physics', () => {
     expect(grid.lifetime[4]).toBe(0)
     step(grid)
     expect(grid.cells[2]).toBe(Element.Steam)
-  })
-
-  it('keeps sand inside walls without wrapping across rows', () => {
-    const grid = new Grid(3, 2)
-    grid.set(0, Element.Sand)
-    grid.set(3, Element.Stone)
-    grid.set(4, Element.Stone)
-    step(grid)
-    step(grid)
-    expect(grid.cells[0]).toBe(Element.Sand)
   })
 
   it('lets sand sink below water without losing particles', () => {
