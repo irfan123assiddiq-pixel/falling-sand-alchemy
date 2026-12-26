@@ -8,7 +8,7 @@ describe('Grid', () => {
   it('initializes a 300 × 200 empty world with aligned byte buffers', () => {
     const grid = new Grid()
     expect([grid.width, grid.height]).toEqual([300, 200])
-    for (const buffer of [grid.cells, grid.life, grid.colorVariant, grid.updated]) {
+    for (const buffer of [grid.cells, grid.life, grid.colorVariant, grid.corrosion, grid.updated]) {
       expect(buffer).toBeInstanceOf(Uint8Array)
       expect(buffer).toHaveLength(60_000)
       expect(buffer.every(value => value === 0)).toBe(true)
@@ -17,7 +17,7 @@ describe('Grid', () => {
     expect(grid.tick).toBe(0)
   })
 
-  it('moves both particle attributes during a swap and clears them on erasure', () => {
+  it('moves life and color during a swap and clears them on erasure', () => {
     const grid = new Grid(1, 2, () => 0.5)
     grid.set(0, Element.Fire)
     grid.set(1, Element.Steam)
@@ -113,12 +113,13 @@ describe('Other particle interactions', () => {
     expect(grid.count).toBe(1)
   })
 
-  it('consumes acid and the solid it dissolves', () => {
+  it('counts the remaining acid and the smoke that replaces a solid', () => {
     const grid = new Grid(1, 2)
     grid.set(0, Element.Acid)
     grid.set(1, Element.Stone)
     step(grid)
-    expect(grid.count).toBe(0)
+    expect([...grid.cells]).toEqual([Element.Acid, Element.Smoke])
+    expect(grid.count).toBe(2)
   })
 
   it('lets water settle below oil', () => {

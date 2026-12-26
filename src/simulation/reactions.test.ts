@@ -103,7 +103,8 @@ describe('Eight-neighbor reactions', () => {
     grid.set(0, Acid)
     grid.set(3, Stone)
     step(grid)
-    expect(grid.count).toBe(0)
+    expect([...grid.cells]).toEqual([Acid, Empty, Empty, Smoke])
+    expect(grid.count).toBe(2)
   })
 })
 

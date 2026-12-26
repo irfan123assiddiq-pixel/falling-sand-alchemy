@@ -1,4 +1,4 @@
-import { Element } from '../simulation/elements'
+import { ACID_STRENGTH, CORROSION_TICKS, Element } from '../simulation/elements'
 import type { Grid } from '../simulation/grid'
 
 // Pack the palette in the native byte order of ImageData's RGBA buffer.
@@ -17,7 +17,9 @@ const wood = palette(0xffb05f, 0xc0703f, 0xa14a2c, 0x76351f)
 const fire = palette(0xff411a, 0xff6e14, 0xffaa17, 0xffe34c, 0xfffcc0)
 const glow = palette(0x481521, 0xa62610, 0xf84410, 0xff8a10)
 const oil = palette(0xdeacff, 0x9957dc, 0x692eaa)
-const acid = palette(0xe6ff84, 0x9ceb34, 0x60b62a)
+const acid = palette(0x23783d, 0x27a439, 0x21d72b, 0x39ff14, 0x72ff39, 0xbaff82)
+const acidGlow = palette(0x10361c, 0x317626)
+const fumes = palette(0x647068, 0x61a95a, 0x5ae537, 0x80ff29, 0xc3ff63, 0xf3ffae)
 const smoke = palette(0x181825, 0x242333, 0x333144, 0x454256, 0x575369, 0x6b6577)
 const steam = palette(0x799fc6, 0x93b9db, 0xb4d3eb, 0xddeeff)
 
@@ -25,7 +27,7 @@ export function createRenderer(canvas: HTMLCanvasElement, grid: Grid) {
   const context = canvas.getContext('2d')
   if (!context) throw new Error('Canvas 2D is unavailable')
 
-  const { width, height, cells, life, colorVariant } = grid
+  const { width, height, cells, life, colorVariant, corrosion } = grid
   canvas.width = width
   canvas.height = height
   const frame = context.createImageData(width, height)
@@ -38,9 +40,11 @@ export function createRenderer(canvas: HTMLCanvasElement, grid: Grid) {
       const id = cells[i]
       if (id === Element.Empty) {
         pixels[i] = 0
-        // Give nearby sparks a shared glow without adding simulation cells.
+        // Light empty cells without adding particles or changing the simulation.
         if (cells[i + width] === Element.Fire) pixels[i] = glow[Math.min(3, life[i + width] >> 3)]
         else if (cells[i - width] === Element.Fire) pixels[i] = glow[Math.min(3, life[i - width] >> 3)]
+        else if (corrosion[i + width] > CORROSION_TICKS / 2) pixels[i] = acidGlow[1]
+        else if (cells[i + width] === Element.Acid || cells[i - width] === Element.Acid) pixels[i] = acidGlow[0]
         continue
       }
       const x = i % width
@@ -76,11 +80,19 @@ export function createRenderer(canvas: HTMLCanvasElement, grid: Grid) {
           pixels[i] = steam[Math.min(3, (life[i] + (noise & 15)) >> 5)]
           break
         case Element.Smoke:
-          pixels[i] = smoke[Math.min(5, (life[i] + (noise & 7)) >> 4)]
+          pixels[i] = corrosion[i] > 0
+            ? fumes[Math.floor((corrosion[i] - 1) * fumes.length / CORROSION_TICKS)]
+            : smoke[Math.min(5, (life[i] + (noise & 7)) >> 4)]
           break
-        case Element.Acid:
+        case Element.Acid: {
+          // The two brightest shades are reserved for the surface and bubbling.
+          const shade = Math.floor((life[i] - 1) * (acid.length - 2) / ACID_STRENGTH)
+          const bubble = (grid.tick + noise) % 48 < 4
+          pixels[i] = acid[shade + (d === 0 ? 1 : 0) + (bubble ? 1 : 0)]
+          break
+        }
         case Element.Oil:
-          pixels[i] = (id === Element.Acid ? acid : oil)[d === 0 ? 0 : noise < 40 ? 1 : 2]
+          pixels[i] = oil[d === 0 ? 0 : noise < 40 ? 1 : 2]
           break
       }
     }

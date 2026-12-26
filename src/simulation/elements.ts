@@ -13,6 +13,9 @@ export const Element = {
 
 export type ElementId = (typeof Element)[keyof typeof Element]
 
+export const ACID_STRENGTH = 4
+export const CORROSION_TICKS = 24
+
 // Maximum horizontal travel in cells per tick. Gravity is always one row.
 export const defaultDispersionRate = {
   [Element.Water]: 4,

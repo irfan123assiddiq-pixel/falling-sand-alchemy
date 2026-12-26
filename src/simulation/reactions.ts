@@ -1,9 +1,22 @@
-import { Element, isGas } from './elements'
+import { CORROSION_TICKS, Element, isGas } from './elements'
 import type { Grid } from './grid'
 
 const WOOD_IGNITION_CHANCE = 0.002
 const SPARK_CHANCE = 0.7
 const SMOKE_CHANCE = 0.15
+
+function corrode(grid: Grid, acid: number, solid: number) {
+  grid.set(solid, Element.Smoke)
+  grid.corrosion[solid] = CORROSION_TICKS
+
+  // Acid spends life on successful reactions only. It cannot also flow this tick.
+  if (grid.life[acid] <= 1) {
+    grid.set(acid, Element.Empty)
+  } else {
+    grid.life[acid]--
+    grid.updated[acid] = 1
+  }
+}
 
 function burn(grid: Grid, index: number, wood: number) {
   const { cells, life, width } = grid
@@ -46,8 +59,7 @@ function reactWithNeighbors(grid: Grid, index: number, x: number) {
       const id = cells[other]
       if (acid) {
         if (id === Element.Stone || id === Element.Wood || id === Element.Sand) {
-          grid.set(other, Element.Empty)
-          grid.set(index, Element.Empty)
+          corrode(grid, index, other)
           return
         }
         continue
@@ -87,6 +99,7 @@ export function applyReactions(grid: Grid, direction: 1 | -1) {
       if (id === Element.Fire || id === Element.Acid) {
         reactWithNeighbors(grid, index, x)
       } else if (isGas(id)) {
+        if (grid.corrosion[index] > 0) grid.corrosion[index]--
         if (life[index] > 1) life[index]--
         else grid.set(index, id === Element.Steam ? Element.Water : Element.Empty)
       }
